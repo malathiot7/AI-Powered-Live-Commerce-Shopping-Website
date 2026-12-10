@@ -10,11 +10,14 @@ import Routes from './routes/route.js';
 dotenv.config();
 
 const app = express();
-const PORT = 8000;
+const PORT = process.env.PORT || 8000;
 
 app.use(bodyParser.json());
 app.use(bodyParser.urlencoded({ extended: true }));
-app.use(cors());
+
+app.use(cors({
+    origin: process.env.CLIENT_URL || 'http://localhost:3001'
+}));
 
 app.use('/', Routes);
 
@@ -30,5 +33,6 @@ db.getConnection()
 app.listen(PORT, () => {
     console.log(`Server is running successfully on PORT ${PORT}`);
 });
+
 
 
