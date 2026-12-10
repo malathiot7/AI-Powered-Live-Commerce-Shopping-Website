@@ -1,16 +1,12 @@
+
+import React, { useEffect, useState } from 'react';
 import { Box, makeStyles, Typography, Button, Grid } from '@material-ui/core';
 import CartItem from './CartItem';
-import { useEffect } from 'react';
-import { useSelector, useDispatch } from 'react-redux';
-import { addToCart, removeFromCart } from '../../redux/actions/cartActions';
 import TotalView from './TotalView';
 import EmptyCart from './EmptyCart';
-import { loadRazorpay } from '../../razorpay/loadPayment';
-
 
 const useStyle = makeStyles(theme => ({
     component: {
-        // marginTop: 55,
         padding: '30px 135px',
         display: 'flex',
         [theme.breakpoints.down('sm')]: {
@@ -18,7 +14,6 @@ const useStyle = makeStyles(theme => ({
         }
     },
     leftComponent: {
-        // width: '67%',
         paddingRight: 15,
         [theme.breakpoints.down('sm')]: {
             marginBottom: 15
@@ -31,66 +26,178 @@ const useStyle = makeStyles(theme => ({
     bottom: {
         padding: '16px 22px',
         background: '#fff',
-        boxShadow: '0 -2px 10px 0 rgb(0 0 0 / 10%)',
         borderTop: '1px solid #f0f0f0'
     },
     placeOrder: {
         display: 'flex',
         marginLeft: 'auto',
-        background: '#fb641b',
+        background: '#172554',
         color: '#fff',
-        borderRadius: 2,
         width: 250,
         height: 51
     }
 }));
 
-const Cart = ({ match, history }) => {
+const Cart = () => {
     const classes = useStyle();
+    const [cartItems, setCartItems] = useState([]);
+    const [loading, setLoading] = useState(true);
 
-    const cartDetails = useSelector(state => state.cart);
-    const { cartItems } = cartDetails;
+    const fetchCart = async () => {
+        const username = localStorage.getItem('account');
 
-    const dispatch = useDispatch();
-    
+        if (!username) {
+            setCartItems([]);
+            setLoading(false);
+            return;
+        }
+
+        try {
+            const response = await fetch(
+                `http://localhost:8000/cart/${encodeURIComponent(username)}`
+            );
+
+            if (!response.ok) {
+                throw new Error('Unable to fetch cart');
+            }
+
+            const data = await response.json();
+            setCartItems(data);
+        } catch (error) {
+            console.error('Cart error:', error);
+        } finally {
+            setLoading(false);
+        }
+    };
+
     useEffect(() => {
-        if(cartItems && match.params.id !== cartItems.id)   
-            dispatch(addToCart(match.params.id));
-        console.log(cartItems);
-    }, [dispatch, cartItems, match]);
+        fetchCart();
+    }, []);
 
-    const removeItemFromCart = (id) => {
-        dispatch(removeFromCart(id));
-    }
+    const removeItemFromCart = async (id) => {
+        try {
+            const username = localStorage.getItem('account');
 
-    const buyNow = async () => {
-        loadRazorpay(500);
+            const response = await fetch('http://localhost:8000/cart/remove', {
+                method: 'DELETE',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                    username,
+                    productId: id
+                })
+            });
+
+            if (!response.ok) {
+                throw new Error('Unable to remove product');
+            }
+
+            await fetchCart();
+
+        } catch (error) {
+            console.error('Remove cart error:', error);
+            alert('Unable to remove product from cart.');
+        }
+    };
+
+    const updateQuantity = async (id, quantity) => {
+        try {
+            const username = localStorage.getItem('account');
+
+            const response = await fetch('http://localhost:8000/cart/update', {
+                method: 'PUT',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                    username,
+                    productId: id,
+                    quantity
+                })
+            });
+
+            if (!response.ok) {
+                throw new Error('Unable to update quantity');
+            }
+
+            await fetchCart();
+
+        } catch (error) {
+            console.error('Quantity update error:', error);
+            alert('Unable to update product quantity.');
+        }
+    };
+
+    const onIncrement = (id) => {
+        const item = cartItems.find(item => item.id === id);
+        if (item) {
+            updateQuantity(id, Number(item.quantity) + 1);
+        }
+    };
+
+    const onDecrement = (id) => {
+        const item = cartItems.find(item => item.id === id);
+
+        if (item && Number(item.quantity) > 1) {
+            updateQuantity(id, Number(item.quantity) - 1);
+        }
+    };
+
+    if (loading) {
+        return <Typography>Loading your ShopOn cart...</Typography>;
     }
 
     return (
         <>
-        { cartItems.length ? 
-            <Grid container className={classes.component}>
-                <Grid item lg={9} md={9} sm={12} xs={12} className={classes.leftComponent}>
-                    <Box className={classes.header}>
-                        <Typography style={{fontWeight: 600, fontSize: 18}}>My Cart ({cartItems?.length})</Typography>
-                    </Box>
-                        {   cartItems.map(item => (
-                                <CartItem item={item} removeItemFromCart={removeItemFromCart}/>
-                            ))
-                        }
-                    <Box className={classes.bottom}>
-                        <Button onClick={() => buyNow()} variant="contained" className={classes.placeOrder}>Place Order</Button>
-                    </Box>
-                </Grid>
-                <Grid item lg={3} md={3} sm={12} xs={12}>
-                    <TotalView cartItems={cartItems} />
-                </Grid>
-            </Grid> : <EmptyCart />
-        }
-        </>
+            {cartItems.length ? (
+                <Grid container className={classes.component}>
+                    <Grid
+                        item
+                        lg={9}
+                        md={9}
+                        sm={12}
+                        xs={12}
+                        className={classes.leftComponent}
+                    >
+                        <Box className={classes.header}>
+                            <Typography style={{ fontWeight: 600, fontSize: 18 }}>
+                                My Cart ({cartItems.length})
+                            </Typography>
+                        </Box>
 
-    )
-}
+                        {cartItems.map(item => (
+                            <CartItem
+                                key={item.id}
+                                item={item}
+                                removeItemFromCart={removeItemFromCart}
+                                onIncrement={onIncrement}
+                                onDecrement={onDecrement}
+                            />
+                        ))}
+
+                        <Box className={classes.bottom}>
+                            <Button
+                                variant="contained"
+                                className={classes.placeOrder}
+                                onClick={() => alert('ShopOn demo checkout! No real payment is enabled.')}
+                            >
+                                Continue
+                            </Button>
+                        </Box>
+                    </Grid>
+
+                    <Grid item lg={3} md={3} sm={12} xs={12}>
+                        <TotalView cartItems={cartItems} />
+                    </Grid>
+                </Grid>
+            ) : (
+                <EmptyCart />
+            )}
+        </>
+    );
+};
 
 export default Cart;
+
+

@@ -1,44 +1,36 @@
-import mongoose from 'mongoose';
+import db from '../database/db.js';
 
-const userSchema = new mongoose.Schema({
-    firstname: {
-        type: String,
-        required: true,
-        trim: true,
-        min: 5,
-        max: 20
+const user = {
+    create: async (userData) => {
+        const { firstname, lastname, username, email, password, phone } = userData;
+
+        const [result] = await db.execute(
+            `INSERT INTO users
+            (firstname, lastname, username, email, password, phone)
+            VALUES (?, ?, ?, ?, ?, ?)`,
+            [firstname, lastname, username.toLowerCase(), email.toLowerCase(), password, phone]
+        );
+
+        return result;
     },
-    lastname: {
-        type: String,
-        required: true,
-        trim: true,
-        min: 5,
-        max: 20
+
+    findByUsername: async (username) => {
+        const [rows] = await db.execute(
+            'SELECT * FROM users WHERE username = ?',
+            [username.toLowerCase()]
+        );
+
+        return rows[0];
     },
-    username: {
-        type: String,
-        required: true,
-        trim: true,
-        unique: true,
-        index: true,
-        lowercase: true
-    },
-    email: {
-        type: String,
-        required: true,
-        trim: true,
-        unique: true,
-        lowercase: true
-    },
-    password: {
-        type: String,
-        required: true
-    },
-    phone: {
-        type: String
+
+    findByEmail: async (email) => {
+        const [rows] = await db.execute(
+            'SELECT * FROM users WHERE email = ?',
+            [email.toLowerCase()]
+        );
+
+        return rows[0];
     }
-});
-
-const user = mongoose.model('user', userSchema);
+};
 
 export default user;

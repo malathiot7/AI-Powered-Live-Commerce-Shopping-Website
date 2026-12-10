@@ -1,34 +1,39 @@
-import React, { useState } from "react";
-import { ButtonGroup, Button, makeStyles } from "@material-ui/core";
+
+import React from 'react';
+import { ButtonGroup, Button, makeStyles } from '@material-ui/core';
 
 const useStyle = makeStyles({
     component: {
         marginTop: 30
     },
-    button :{
+    button: {
         borderRadius: '50%'
     }
-})
+});
 
-const GroupedButton = () => {
+const GroupedButton = ({ counter, onIncrement, onDecrement }) => {
     const classes = useStyle();
-    const [ counter, setCounter ] = useState(1);
-
-    const handleIncrement = () => {
-        setCounter(counter => counter + 1 );
-    };
-
-    const handleDecrement = () => {
-        setCounter(counter => counter - 1 );
-    };
 
     return (
-        <ButtonGroup className={classes.component} >
-            <Button className={classes.button} onClick={() => handleDecrement()} disabled={counter === 0}>-</Button>
+        <ButtonGroup className={classes.component}>
+            <Button
+                className={classes.button}
+                onClick={onDecrement}
+                disabled={counter <= 1}
+            >
+                -
+            </Button>
+
             <Button disabled>{counter}</Button>
-            <Button className={classes.button} onClick={() => handleIncrement()}>+</Button>
+
+            <Button
+                className={classes.button}
+                onClick={onIncrement}
+            >
+                +
+            </Button>
         </ButtonGroup>
     );
-}
+};
 
 export default GroupedButton;

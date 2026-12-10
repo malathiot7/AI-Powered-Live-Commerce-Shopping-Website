@@ -1,4 +1,9 @@
-import { AppBar, Toolbar, makeStyles, Box, Typography, withStyles, IconButton, Drawer, List} from '@material-ui/core';
+
+import {
+    AppBar, Toolbar, makeStyles, Box, Typography,
+    withStyles, IconButton, Drawer, List
+} from '@material-ui/core';
+
 import { Link } from 'react-router-dom';
 import CustomButtons from './CustomButtons';
 import Search from './Search';
@@ -7,8 +12,8 @@ import { useState } from 'react';
 
 const useStyle = makeStyles(theme => ({
     header: {
-        background: '#2874f0',
-        height: 55
+        background: '#172554',
+        height: 65
     },
     component: {
         marginLeft: '12%',
@@ -16,20 +21,8 @@ const useStyle = makeStyles(theme => ({
         color: '#FFFFFF',
         textDecoration: 'none'
     },
-    logo: {
-        width: 75
-    },
     container: {
-        display: 'flex',
-    },
-    subHeading: {
-        fontSize: 10,
-        fontStyle: 'italic'
-    },
-    subURL: {
-        width: 10,
-        height: 10,
-        marginLeft: 4
+        display: 'flex'
     },
     list: {
         width: 250
@@ -41,44 +34,33 @@ const useStyle = makeStyles(theme => ({
         }
     },
     customButtons: {
-        margin: '0 5% 0 auto', 
+        margin: '0 5% 0 auto',
         [theme.breakpoints.down('sm')]: {
             display: 'none'
-        } 
+        }
     }
 }));
 
 const ToolBar = withStyles({
     root: {
-      minHeight: 55
-    },
+        minHeight: 55
+    }
 })(Toolbar);
 
 const Header = () => {
     const classes = useStyle();
-    const logoURL = 'https://static-assets-web.flixcart.com/www/linchpin/fk-cp-zion/img/flipkart-plus_8d85f4.png';
-    const subURL = 'https://static-assets-web.flixcart.com/www/linchpin/fk-cp-zion/img/plus_aef861.png';
-
     const [open, setOpen] = useState(false);
 
-    const handleClose = () => {
-        setOpen(false);
-    }
-
-    const handleOpen = () => {
-        setOpen(true);
-    }
+    const handleClose = () => setOpen(false);
+    const handleOpen = () => setOpen(true);
 
     const list = () => (
         <Box className={classes.list} onClick={handleClose}>
             <List>
-                <listItem button>
-                    <CustomButtons />
-                </listItem>
+                <CustomButtons />
             </List>
         </Box>
     );
-
 
     return (
         <AppBar position="fixed" className={classes.header}>
@@ -95,18 +77,30 @@ const Header = () => {
                     {list()}
                 </Drawer>
 
-                <Link to='/' className={classes.component}>
-                    <img src={logoURL} className={classes.logo} alt="" />
-                    <Box component="span" className={classes.container}>
-                        <Typography className = {classes.subHeading}>Explore <Box component="span" style={{color:'#FFE500'}}>Plus</Box></Typography>
-                        <img src={subURL} className={classes.subURL} alt="" />
-                    </Box>
+                <Link to="/" className={classes.component}>
+                    <Typography
+                        variant="h5"
+                        style={{ fontWeight: 'bold', color: '#FFFFFF' }}
+                    >
+                        ShopOn
+                    </Typography>
+
+                    <Typography
+                        style={{ fontSize: '10px', color: '#FFFFFF' }}
+                    >
+                        Shop • Sell • Connect
+                    </Typography>
                 </Link>
+
                 <Search />
-                <span className={classes.customButtons}><CustomButtons /></span>
+
+                <span className={classes.customButtons}>
+                    <CustomButtons />
+                </span>
             </ToolBar>
         </AppBar>
-    )
-}
+    );
+};
 
 export default Header;
+

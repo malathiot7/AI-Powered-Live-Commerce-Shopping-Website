@@ -9,7 +9,7 @@ const useStyle = makeStyles({
         display: 'flex'
     },
     leftComponent: {
-        margin: 20, 
+        margin: 20,
         display: 'flex',
         flexDirection: 'column'
     },
@@ -36,7 +36,12 @@ const useStyle = makeStyles({
     }
 });
 
-const CartItem = ({ item, removeItemFromCart }) => {
+const CartItem = ({
+    item,
+    removeItemFromCart,
+    onIncrement,
+    onDecrement
+}) => {
     console.log(item)
     const classes = useStyle();
     const fassured = 'https://static-assets-web.flixcart.com/www/linchpin/fk-cp-zion/img/fa_62673a.png';
@@ -45,14 +50,18 @@ const CartItem = ({ item, removeItemFromCart }) => {
         <Card className={classes.component}>
             <Box className={classes.leftComponent}>
                 <img src={item.url} className={classes.image} alt="" />
-                <GroupButton />
+                <GroupButton
+                    counter={item.quantity}
+                    onIncrement={() => onIncrement(item.id)}
+                    onDecrement={() => onDecrement(item.id)}
+                />
             </Box>
             <Box className={classes.mid}>
                 <Typography>{item.title.longTitle}</Typography>
                 <Typography className={clsx(classes.greyTextColor, classes.smallText)} style={{ marginTop: 10 }}>Seller:RetailNet
                     <span><img src={fassured} style={{ width: 50, marginLeft: 10 }} alt="" /></span>
                 </Typography>
-                <Typography style={{margin: '20px 0'}}>
+                <Typography style={{ margin: '20px 0' }}>
                     <span className={classes.price}>₹{item.price.cost}</span>&nbsp;&nbsp;&nbsp;
                     <span className={classes.greyTextColor}><strike>₹{item.price.mrp}</strike></span>&nbsp;&nbsp;&nbsp;
                     <span style={{ color: '#388E3C' }}>{item.price.discount} off</span>
